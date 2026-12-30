@@ -1,0 +1,13 @@
+{
+  "name": "@gif-nhi-hai/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./db/schema": "./src/db/schema.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
+  }
+}
