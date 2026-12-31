@@ -8,6 +8,7 @@
   "scripts": {
     "dev:api": "npm run dev --workspace=@gif-nhi-hai/api",
     "dev:web": "npm run dev --workspace=@gif-nhi-hai/web",
+    "build:ext": "node packages/extension/build.mjs",
     "db:push": "npx drizzle-kit push",
     "db:studio": "npx drizzle-kit studio"
   },

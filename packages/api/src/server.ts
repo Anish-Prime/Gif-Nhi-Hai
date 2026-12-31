@@ -16,8 +16,25 @@ const app = Fastify({
   trustProxy: true, // Accurate client IP behind Cloudflare Tunnel
 });
 
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 await app.register(cors, {
-  origin: ['http://localhost:5173', 'https://gifnhihai.anishprime.in'],
+  origin: (origin, cb) => {
+    // Allow non-browser clients (curl/k6), configured web origins, and browser extensions
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      origin.startsWith('chrome-extension://') ||
+      origin.startsWith('moz-extension://')
+    ) {
+      cb(null, true);
+      return;
+    }
+    cb(new Error('Not allowed by CORS'), false);
+  },
   credentials: true,
 });
 
