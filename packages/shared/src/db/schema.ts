@@ -36,6 +36,7 @@ export const media = pgTable(
     status: mediaStatusEnum('status').notNull().default('pending'),
     originalKey: text('original_key').notNull(),       // R2 object key
     previewKey: text('preview_key'),                   // Optimized WebP preview key
+    mp4Key: text('mp4_key'),
     mimeType: varchar('mime_type', { length: 64 }).notNull(),
     sizeBytes: integer('size_bytes').notNull(),
     width: integer('width'),

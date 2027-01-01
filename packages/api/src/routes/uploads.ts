@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { media } from '@gif-nhi-hai/shared/db/schema';
 import { db } from '../lib/db.js';
 import { generateAiTags } from '../lib/ai-tagger.js';
+import { transcodeGifToMp4 } from '../lib/ffmpeg-transcoder.js';
 import { redis } from '../lib/redis.js';
 import {
   createPresignedUploadUrl,
@@ -139,31 +140,45 @@ export async function uploadRoutes(app: FastifyInstance) {
       }
 
       try {
-        const [result, ai] = await Promise.all([
+        const [result, ai, mp4Buffer] = await Promise.all([
         optimizeMedia(rawBuffer, item.type),
         generateAiTags(rawBuffer),
-        ]);
-        let previewKey = item.originalKey;
-        let previewBytes = 0;
+        item.type === 'gif' ? transcodeGifToMp4(rawBuffer) : Promise.resolve(null),
+      ]);
 
-        if (result.previewBuffer && result.previewMimeType) {
-          previewKey = `previews/${item.shortId}.webp`;
-          await uploadBuffer(previewKey, result.previewBuffer, result.previewMimeType);
-          previewBytes = result.previewBuffer.byteLength;
-        }
+      let previewKey = item.originalKey;
+      let previewBytes = 0;
 
-        await db
-          .update(media)
-          .set({
-            status: 'ready',
-            previewKey,
-            width: result.width,
-            height: result.height,
-            sizeBytes: rawBuffer.byteLength + previewBytes,
-          })
-          .where(eq(media.id, item.id));
+      if (result.previewBuffer && result.previewMimeType) {
+        previewKey = `previews/${item.shortId}.webp`;
+        await uploadBuffer(previewKey, result.previewBuffer, result.previewMimeType);
+        previewBytes = result.previewBuffer.byteLength;
+      }
 
-        await redis.incrby('stats:storage_bytes', rawBuffer.byteLength + previewBytes);
+      let mp4Key: string | null = null;
+      let mp4Bytes = 0;
+
+      if (mp4Buffer) {
+        mp4Key = `mp4s/${item.shortId}.mp4`;
+        await uploadBuffer(mp4Key, mp4Buffer, 'video/mp4');
+        mp4Bytes = mp4Buffer.byteLength;
+      }
+
+      const totalBytes = rawBuffer.byteLength + previewBytes + mp4Bytes;
+
+      await db
+        .update(media)
+        .set({
+          status: 'ready',
+          previewKey,
+          mp4Key,
+          width: result.width,
+          height: result.height,
+          sizeBytes: totalBytes,
+        })
+        .where(eq(media.id, item.id));
+
+      await redis.incrby('stats:storage_bytes', totalBytes);
 
         const publicBase = process.env.R2_PUBLIC_URL!;
         return {
@@ -174,6 +189,7 @@ export async function uploadRoutes(app: FastifyInstance) {
           height: result.height,
           originalUrl: `${publicBase}/${item.originalKey}`,
           previewUrl: `${publicBase}/${previewKey}`,
+          mp4Url: mp4Key ? `${publicBase}/${mp4Key}` : null,
           suggestedTitle: ai.suggestedTitle,
           suggestedTags: ai.suggestedTags,
           savingsPercent:

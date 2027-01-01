@@ -50,6 +50,7 @@ function serializeMedia(row: {
   type: 'gif' | 'image';
   originalKey: string;
   previewKey: string | null;
+  mp4Key: string | null;
   width: number | null;
   height: number | null;
   viewCount: number;
@@ -66,6 +67,7 @@ function serializeMedia(row: {
     type: row.type,
     originalUrl: `${base}/${row.originalKey}`,
     previewUrl: `${base}/${row.previewKey ?? row.originalKey}`,
+    mp4Url: row.mp4Key ? `${base}/${row.mp4Key}` : null,
     width: row.width,
     height: row.height,
     viewCount: row.viewCount,
@@ -161,6 +163,7 @@ export async function mediaRoutes(app: FastifyInstance) {
         type: media.type,
         originalKey: media.originalKey,
         previewKey: media.previewKey,
+        mp4Key: media.mp4Key,
         width: media.width,
         height: media.height,
         viewCount: media.viewCount,
@@ -207,6 +210,7 @@ export async function mediaRoutes(app: FastifyInstance) {
         type: media.type,
         originalKey: media.originalKey,
         previewKey: media.previewKey,
+        mp4Key: media.mp4Key,
         width: media.width,
         height: media.height,
         viewCount: media.viewCount,
@@ -273,6 +277,7 @@ export async function mediaRoutes(app: FastifyInstance) {
           type: media.type,
           originalKey: media.originalKey,
           previewKey: media.previewKey,
+          mp4Key: media.mp4Key,
           width: media.width,
           height: media.height,
           viewCount: media.viewCount,
@@ -302,6 +307,7 @@ export async function mediaRoutes(app: FastifyInstance) {
           type: media.type,
           originalKey: media.originalKey,
           previewKey: media.previewKey,
+          mp4Key: media.mp4Key,
           width: media.width,
           height: media.height,
           viewCount: media.viewCount,
