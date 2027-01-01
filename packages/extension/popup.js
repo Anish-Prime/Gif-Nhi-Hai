@@ -94,7 +94,9 @@ async function fetchMedia(query) {
 
 searchInput.addEventListener('input', (e) => {
   clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(() => fetchMedia(e.target.value.trim()), 200);
+  const val = e.target.value.trim();
+  if (val.length === 1) return; // Wait for at least 2 chars
+  debounceTimer = setTimeout(() => fetchMedia(val), 250);
 });
 
 fetchMedia('');

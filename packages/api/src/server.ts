@@ -36,6 +36,7 @@ await app.register(cors, {
     cb(new Error('Not allowed by CORS'), false);
   },
   credentials: true,
+  maxAge: 86400,
 });
 
 await app.register(cookie);

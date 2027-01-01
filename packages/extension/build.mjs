@@ -16,7 +16,7 @@ if (!cdnUrl) {
 const outDir = path.join(dir, 'dist');
 fs.mkdirSync(outDir, { recursive: true });
 
-for (const file of ['manifest.json', 'popup.html', 'popup.js']) {
+for (const file of ['manifest.json', 'popup.html', 'popup.js', 'background.js', 'content.js']) {
   const raw = fs.readFileSync(path.join(dir, file), 'utf8');
   const rendered = raw
     .replaceAll('__API_URL__', apiUrl)
